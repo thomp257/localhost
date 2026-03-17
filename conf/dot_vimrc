@@ -1,0 +1,103 @@
+" thomp257 vimrc.
+
+" Load local vimrc settings.
+if filereadable(expand('~/.vimrc.local'))
+  source expand('~/.vimrc.local')
+endif
+
+set nocompatible
+
+" Do not read vimrc from current dir or read modelines.
+set noexrc
+set nomodeline
+
+" Turn off backups.
+set nobackup
+set nowritebackup
+set noswapfile
+set updatecount=0
+
+" Set tabstop to 2 and convert tabs to spaces.
+set expandtab
+set smarttab
+set tabstop=2
+set shiftwidth=2
+set softtabstop=2
+
+" Searching
+set ignorecase
+set hlsearch
+" Add dash (-) to what Vim considers a word.
+set iskeyword+=-
+" Show matching bracket when text indicator is over them.
+set showmatch
+" Do not wrap search from the top when reaching the bottom.
+set nowrapscan
+
+" Settings
+syntax on
+set autoindent
+set scrolloff=20
+set colorcolumn=80,100
+
+
+" Highlight trailing whitespace
+" ----------------------------------------
+highlight ExtraWhitespace ctermbg=red guibg=red
+
+" Show trailing whitespace and spaces before a tab.
+match ExtraWhitespace /\s\+$\| \+\ze\t/
+
+" Show trailing whitespace.
+autocmd BufWinEnter * match ExtraWhitespace /\s\+$/
+
+" Show trailing whitespace except while typing.
+autocmd InsertEnter * match ExtraWhitespace /\s\+\%#\@<!$/
+autocmd InsertLeave * match ExtraWhitespace /\s\+$/
+autocmd BufWinLeave * call clearmatches()
+
+
+" Keyboard
+" ----------------------------------------
+" Y: Yank to clipboard.
+noremap Y "+y
+
+" /ESC or //: Turn off search highlight
+noremap <silent> /<ESC> :nohlsearch<CR>
+noremap <silent> // :nohlsearch<CR>
+
+" Lower key press timeout. Default 1000.
+set timeoutlen=300
+
+" Load tpope surround.
+packadd! surround
+
+
+" Autocmd
+" ----------------------------------------
+"  Disable linewrap for markdown docs.
+autocmd BufNewFile,BufRead *.md set nowrap
+
+
+" Folding for todo.md
+" ----------------------------------------
+function FoldTodo()
+  " Load these commands for todo.md.
+  " Fold based on indentation.
+  set foldmethod=indent
+  " Change fold seperator from default dash "-" to space " ".
+  set fillchars=fold:\ 
+  " Close folds for any level of fold.
+  set foldminlines=0
+  " Turn off highlighting the background color.
+  highlight Folded ctermbg=NONE
+  highlight FoldColumn ctermbg=NONE
+  " Add keyboard shortcut for TAB to toggle folds.
+  noremap <TAB> zA
+  " Add keyboard shortcut for SHIFT-TAB to toggle all folds.
+  noremap <S-TAB> zi
+endfunction
+augroup foldtodo
+  autocmd!
+  autocmd BufNewFile,BufRead todo.md call FoldTodo()
+augroup END

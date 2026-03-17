@@ -1,0 +1,21 @@
+# thomp257 bashrc.
+
+# Source local bashrc.
+if [[ -e ~/.bashrc.local ]]; then
+  source ~/.bashrc.local
+fi
+
+function gitfor() {
+  # Run git command in each git repo.
+  local D
+  [[ "$1" == "git" ]] && shift
+  if [[ -n "$*" ]]; then
+    for D in $(ls); do
+      if [[ -d $D/.git ]]; then
+        echo $D;
+        git -C $D $*;
+        echo;
+      fi
+    done
+  fi
+}

@@ -1,0 +1,14 @@
+# thomp257 gitconfig.
+
+# Include local file.
+[include]
+path = ~/.gitconfig.local
+
+[alias]
+# Merge current work into previous commit. And single fixup.
+fixup = !git commit -avm \"fixup! $(git log --format=%s HEAD^..)\" && git rebase --autosquash -i HEAD^^
+sfixup = !git commit -vm \"fixup! $(git log --format=%s HEAD^..)\" && git rebase --autosquash -i HEAD^^
+
+# Quickly commit current work. And single save.
+save = !git commit -am \"Save point. Squash me!\"
+ssave = !git commit -m \"Save point. Squash me!\"
