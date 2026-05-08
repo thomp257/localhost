@@ -54,6 +54,21 @@ sub main() {
 }
 
 
+sub get_config {
+  my @config = ();
+  debug("Parse config file '$config_file'");
+  open(my $fh, "<", $config_file) or
+    die "Cannot open config: '$config_file': $OS_ERROR\n";
+  while (my $line = <$fh>) {
+    chomp($line);
+    # Skip comments.
+    next if $line =~ /^\s*#/;
+    push(@config, $line);
+  }
+  return @config;
+}
+
+
 sub debug {
   my ($level, $msg) = @_;
   if (not $msg) {
