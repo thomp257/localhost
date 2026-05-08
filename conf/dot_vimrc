@@ -56,6 +56,11 @@ autocmd InsertEnter * match ExtraWhitespace /\s\+\%#\@<!$/
 autocmd InsertLeave * match ExtraWhitespace /\s\+$/
 autocmd BufWinLeave * call clearmatches()
 
+" Function to remove trailing whitespace.
+function TrimWhitespace()
+  % s/\s\+$//e
+endfunction
+
 
 " Keyboard
 " ----------------------------------------
