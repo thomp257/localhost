@@ -1,24 +1,24 @@
 #!/bin/bash
 #
-# Copy scripts into bin.
+# Copy source file into dest location.
+# - Check if src is different than dest and only copy if different.
 #
 # Copyright 2025 Robert Thompson <thomp@64bitrot.net>
 # AGPL-3.0-or-later
 set -eu
-VERSION="1.20260218.0"
-DIR="$HOME/bin"
+VERSION="2.20260921.0"
 OPT_CHECKSUM=false
 OPT_VERBOSE=false
 
 
 function usage() {
-  echo "Usage: $(basename $0) [-c|-h] <file>..."
-  echo "Install <file> into \$HOME/bin."
+  echo "Usage: $(basename $0) [-c] <src> <dest>"
+  echo "Install <src> into <dest>"
   echo
-  echo "-c <file1> <file2>   Run checksum on files instead."
-  echo "-v                   Verbose."
-  echo "-h                   Print usage."
-  echo "-V                   Print version: $VERSION"
+  echo "-c    Just run checksum and exit if different."
+  echo "-v    Verbose output."
+  echo "-h    Get help."
+  echo "-V    Print version: $VERSION"
 }
 
 
@@ -34,7 +34,7 @@ function checksum() {
 
 
 # Process args.
-while getopts 'hVc' OPT;
+while getopts 'hvVc' OPT;
 do
   case "$OPT" in
     'h')
@@ -54,11 +54,13 @@ do
   esac
 done
 shift $((OPTIND - 1))
+SRC=${1:?'Must pass source file'}
+DST=${2:?'Must pass destination file'}
 
 
 # Do checksum and exit.
 if $OPT_CHECKSUM; then
-  if checksum $*; then
+  if checksum $SRC $DST; then
     if $OPT_VERBOSE; then
       echo "Checksum good"
     fi
@@ -73,21 +75,12 @@ fi
 
 
 # Do install.
-if [[ ! -d "$DIR" ]]; then
-  echo "Did not find dir $DIR"
+if [[ ! -r "$SRC" ]]; then
+  echo "Cannot read $SRC" 1>&2
   exit 1
 fi
 
-for SCRIPT in $*;
-do
-  if [[ ! -r "$SCRIPT" ]]; then
-    echo "Did not find $SCRIPT. Must be in project root"
-    exit 1
-  fi
-  DST="$DIR/$(basename $SCRIPT)"
-  # Check they are different (ignore if dst does not exist yet).
-  if ! checksum "$SCRIPT" "$DST"; then
-    echo "Install '$SCRIPT'"
-    cp "$SCRIPT" "$DST"
-  fi
-done
+if ! checksum "$SRC" "$DST"; then
+  echo "Install '$DST'"
+  cp "$SRC" "$DST"
+fi

@@ -1,8 +1,8 @@
 " thomp257 vimrc.
 
 " Load local vimrc settings.
-if filereadable(expand('~/.vimrc.local'))
-  source expand('~/.vimrc.local')
+if filereadable(expand('$HOME/.vimrc.local'))
+  source $HOME/.vimrc.local
 endif
 
 set nocompatible
