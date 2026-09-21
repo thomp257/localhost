@@ -1,74 +1,128 @@
 #!/bin/bash
 #
 # Install scripts into $HOME/bin and dot files into $HOME.
+# Optionally:
+#   - Install commands from opt into $HOME/bin.
+#   - Install Vim IDE configs.
+#   - Install into a different dir than $HOME.
+#     - Create a skeleton directory to tar up and copy.
 #
 # Copyright 2025 Robert Thompson <thomp@64bitrot.net>
 # AGPL-3.0-or-later
 set -eu
 
 
+function usage() {
+  echo "Usage: $(basename $0) [options]"
+  echo
+  echo "  -o         Install cmds from opt dir."
+  echo "  -i         Install Vim IDE code configs."
+  echo "  -a         Install all optional (-o and -i)."
+  echo "  -k <dir>   Install into this skeleton dir instead of $HOME"
+  echo "  -h         Get help."
+}
+
+
 function main() {
+  OPT_INSTALL_OPT=false
+  OPT_INSTALL_VIM_IDE=false
+  HOMEDIR="$HOME"
+
+  # Process args.
+  while getopts ':oiahk:' OPT;
+  do
+    case "$OPT" in
+      'h')
+        usage
+        exit 0
+        ;;
+      'o')
+        OPT_INSTALL_OPT=true
+        ;;
+      'i')
+        OPT_INSTALL_VIM_IDE=true
+        ;;
+      'a')
+        OPT_INSTALL_OPT=true
+        OPT_INSTALL_VIM_IDE=true
+        ;;
+      'k')
+        HOMEDIR="$OPTARG"
+        ;;
+      ':')
+        fail "Option -$OPTARG requires an argument"
+        ;;
+      /?)
+        fail "Invalid option: -$OPTARG"
+        ;;
+    esac
+  done
+  shift $((OPTIND - 1))
+
   # Santity checks.
   if [[ ! -d conf ]]; then
     fail "Must be run from project root!"
   fi
+  PROJECTROOT="$(pwd)"
 
-  OPT_INSTALL_OPT=false
-  case "${1:-None}" in
-    "-o")
-      OPT_INSTALL_OPT=true
-      ;;
-    "-h")
-      echo "Usage: $(basename $0) [-o | -h]"
-      echo "  -o    Install cmds from opt dir too."
-      echo "  -h    Get help."
-      exit 0
-      ;;
-    *)
-      true
-      ;;
-  esac
+  if [[ ! -d "$HOMEDIR" ]]; then
+    fail "Dir not found: $HOMEDIR"
+  fi
+  BINDIR="$HOMEDIR/bin"
 
-
-  BINDIR="$HOME/bin"
   if [[ ! -d "$BINDIR" ]]; then
-    fail "Did not find $BINDIR"
+    fail "Did not find bin dir $BINDIR. Please create it."
   fi
 
   # Bootstrap installer.sh.
-  ./bin/installer.sh bin/installer.sh $BINDIR/installer.sh
+  ./bin/installer.sh $PROJECTROOT/bin/installer.sh $BINDIR/installer.sh
   # Reread $PATH.
   hash -r
 
-  # Install scripts from bin/ into $HOME/bin.
-  bin_install bin/random_words.pl
+  # Install scripts from bin/ into $HOMEDIR/bin.
+  install_bin $PROJECTROOT/bin/random_words.pl
 
   if $OPT_INSTALL_OPT; then
-    # Install scripts from opt/ into $HOME/bin.
-    bin_install opt/puttypagent.sh
+    # Install scripts from opt/ into $HOMEDIR/bin.
+    install_bin $PROJECTROOT/opt/puttypageant.sh
   fi
 
-  # Install dot files from conf/ into $HOME.
-  for FILE in conf/dot_*; do
-    DST=$(sed 's#conf/dot_#.#' <<< "$FILE")
-    if ! installer.sh -c "$FILE" "$HOME/$DST"; then
-      echo "Install $FILE to $DST"
-      cp "$FILE" $HOME/$DST
-    fi
+  # Install dot files from conf/ into $HOMEDIR.
+  for DOTFILE in conf/dot_*; do
+    DST=$(sed 's#conf/dot_#.#' <<< "$DOTFILE")
+    installer.sh "$PROJECTROOT/$DOTFILE" "$HOMEDIR/$DST"
   done
 
-  # Install vim pack used by dot_vimrc.
-  DIR="$HOME/.vim/pack/tpope/start/surround"
+  # Install vim packs used by dot_vimrc.
+  # Everything in .vim/pack/*/start/ will be loaded at start-up.
+  DIR="$HOMEDIR/.vim/pack/tpope/start/surround"
   if [[ ! -d "$DIR" ]]; then
     mkdir -p "$DIR"
-    cp -a conf/vimpack/tpope/surround/* "$DIR"
+    cp -a $PROJECTROOT/conf/vimpack/tpope/surround/* "$DIR"
+  fi
+
+  # Install vim packs and settings for Vim coder IDE.
+  if $OPT_INSTALL_VIM_IDE; then
+    installer.sh $PROJECTROOT/conf/vimdir/coder.vimrc $HOMEDIR/.vim/coder.vimrc
+    installer.sh $PROJECTROOT/opt/vimcoder.sh $BINDIR/vimcoder
+
+    # Create a .notags file in $HOME to stop Gutentags from indexing.
+    touch $HOMEDIR/.notags
+
+    # Everything in .vim/pack/*/opt/ will not be loaded at start-up.
+    # It must be loaded with `packadd` someplace in vimrc.
+    DIR="$HOMEDIR/.vim/pack/ludovicchabant/opt/gutentags"
+    if [[ ! -d "$DIR" ]]; then
+      mkdir -p "$DIR"
+      cp -a $PROJECTROOT/conf/vimpack/ludovicchabant/gutentags/* "$DIR"
+    fi
   fi
 }
 
 
-function bin_install() {
+function install_bin() {
   # Derive the dst script from the src name and install into $HOME/bin.
-  local SRC=${1:?'Must pass src to bin_install'}
+  local SRC=${1:?'Must pass src to install_bin'}
   local DST="$BINDIR/$(basename $SRC)"
   installer.sh "$SRC" "$DST"
 }
