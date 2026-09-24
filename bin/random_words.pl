@@ -2,7 +2,7 @@
 #
 # Print random words with random changes for a passphrase.
 # - Capitalize letters.
-# - Add a prefix or suffix.
+# - Add an affix: prefix, infix, or suffix.
 #   - Number.
 #   - Special char.
 #
@@ -10,80 +10,153 @@
 # AGPL-3.0-or-later
 use strict;
 use warnings;
+use File::Basename qw(basename);
+use Getopt::Long qw(:config bundling);
 
-# Number of pass phrases to print out.
+our $VERSION = "1.20260924.0";
+my $prog = basename($0);
 my $opt_num_phrases = 10;
-# Number of words in each pass phrase.
 my $opt_word_count = 6;
-# Randomly add a number to some words, as a prefix or suffix.
 my $opt_use_nums = 1;
-# Group the number types and pick from these three. This increases the chance
-# to pick 0-9 and 10-99 (1/3 instead of 10/1000 and 100/1000).
-my @num_types = ([0 .. 9], [10 .. 99], [100 .. 999]);
-# # Use special charaters too.
-# my $opt_use_special = 0;
-# my @special_chars = ("!", "@", "#", "\$", "%", "^", "&", "*", "-",  "_",
-#                      "+", "=", ";", ":", ",", ".", "?");
-# The list of words to choose from.
-my @dictionary = ();
+my $opt_use_special = 0;
+my $opt_add_as_infix = 0;
+my $opt_verbose = 0;
 
+sub usage() {
+  print <<EOL
+$prog
 
-# Read in the list of words.
-while (my $line = <DATA>) {
-  chomp($line);
-  foreach my $word (split(" ", $line)) {
-    push(@dictionary, $word);
-  }
+--count|-c      Number of pass phrases to print out ($opt_num_phrases)
+--words|-w      Number of words in each pass phrase ($opt_word_count)
+--numbers|-n    Randomly add numbers to some words (true)
+--special|-s    Randomly add special characters to some words (false)
+--infix|-i      Randomly add a special charater inside some words (false).
+--verbose|-v    Add verbosity to debug output.
+--version       Print program version.
+--help|-h       Get help.
+EOL
+  ;
 }
-close DATA;
 
 
-# Generate the pass phrases.
-foreach (1 .. $opt_num_phrases) {
-  my @phrase = ();
-  # Pick a random word from the list for every count.
-  foreach (1 .. $opt_word_count) {
-    # Pick random word.
-    # BUGFIX: Words can be repeated (yes, yes, that's random, blah blah). Keep
-    #         track of words picked, and while true loop until a pick is uniq.
-    my $rand_pick = $dictionary[rand(@dictionary)];
-    my $rand_word = "";
+sub main() {
+  GetOptions (
+    'count|c=i' => \$opt_num_phrases,
+    'words|w=i' => \$opt_word_count,
+    'numbers|n!' => \$opt_use_nums,
+    'special|s!' => \$opt_use_special,
+    'infix|i!' => \$opt_add_as_infix,
+    'verbose|v+' => \$opt_verbose,
+    'version' => sub { print "$prog $VERSION\n"; exit 0 },
+    'help|h|-?' => sub { usage(); exit 0 },
+  ) or die "Error with options\n";
 
-    # Randomize the word.
-    ## Random capital letters.
-    ### Make sure rand_word is all lower case.
-    foreach my $char (split //, lc($rand_pick)) {
-      # 16% chance of uppercase letter.
-      if (rand(6) <= 1) {
-        $rand_word .= uc($char);
-      } else {
+  if ($opt_num_phrases < 1 || $opt_word_count < 1) {
+    die "Please use a number larger than 0";
+  }
+
+  if ($opt_num_phrases > 100 || $opt_word_count > 20) {
+    die "Please use a smaller number";
+  }
+
+  # List of special charactes to use.
+  my @special_chars = ("!", "@", "#", "\$", "%", "^", "&", "*", "-",  "_",
+                       "+", "=", ";", ":", ",", ".", "?");
+  # Group the number types and pick from these three. This increases the chance
+  # to pick 0-9 and 10-99 (1/3 instead of 10/1000 and 100/1000).
+  my @num_types = ([0 .. 9], [10 .. 99], [100 .. 999]);
+
+  # The list of words to choose from.
+  my @dictionary = ();
+  # Read in the list of words.
+  while (my $line = <DATA>) {
+    chomp($line);
+    foreach my $word (split(" ", $line)) {
+      push(@dictionary, $word);
+    }
+  }
+  close DATA;
+
+  # Generate the pass phrases.
+  foreach (1 .. $opt_num_phrases) {
+    my @phrase = ();
+    # Pick a random word from the list for every count.
+    foreach (1 .. $opt_word_count) {
+      # Pick random word.
+      # BUGFIX: Words can be repeated (yes, yes, that's random, blah blah). Keep
+      #         track of words picked, and while true loop until a pick is uniq.
+      my $rand_pick = $dictionary[rand(@dictionary)];
+      my $rand_word = "";
+
+      # Randomize the word.
+      ## Random capital letters.
+      ### Make sure rand_word is all lower case.
+      my $infix_added = 0;  # Holder for infix option.
+      foreach my $char (split //, lc($rand_pick)) {
+        # 16% chance of uppercase letter.
+        if (rand(6) <= 1) {
+          $char = uc($char);
+        }
+        # Add special char as an infix.
+        if ($opt_add_as_infix and not $infix_added) {
+          if (rand(6) <= 1) {
+            # Pick a random special character.
+            my $rand_special = $special_chars[rand(@special_chars)];
+            # Add it as an affix to this letter.
+            $char = raffix($char, $rand_special);
+            $infix_added = 1;
+          }
+        }
         $rand_word .= $char;
       }
-    }
 
-    # Add a number.
-    if ($opt_use_nums) {
-      ## 20% chance to add a prefix or suffix.
-      if (rand(5) <= 1) {
-        # Pick one of the three number types; save its array as a reference.
-        my $num_ref = $num_types[int(rand(3))];
-        # Pick a random number from the type.
-        my $rand_num = @$num_ref[rand(@$num_ref)];
-        # Randomly assign it as a prefix or suffix.
-        if (rand(2) <= 1) {
-          $rand_word = $rand_num . $rand_word;
-        } else {
-          $rand_word = $rand_word . $rand_num;
+      # Add a number.
+      if ($opt_use_nums) {
+        ## 20% chance to add.
+        if (rand(5) <= 1) {
+          # Pick one of the three number types; save its array as a reference.
+          my $num_ref = $num_types[int(rand(3))];
+          # Pick a random number from the type.
+          my $rand_num = @$num_ref[rand(@$num_ref)];
+          # Add it as an affix.
+          $rand_word = raffix($rand_word, $rand_num);
         }
       }
-    }
-    push(@phrase, $rand_word);
-  }
 
-  # Print out the pass phrase.
-  my $passphrase = join(" ", @phrase);
-  print("$passphrase\n");
+      # Add a special character.
+      if ($opt_use_special) {
+        ## 25% chance to add.
+        if (rand(4) <= 1) {
+          # Pick a random character.
+          my $rand_special = $special_chars[rand(@special_chars)];
+          # Add it as an affix.
+          $rand_word = raffix($rand_word, $rand_special);
+        }
+      }
+      push(@phrase, $rand_word);
+    }
+
+    # Print out the pass phrase.
+    my $passphrase = join(" ", @phrase);
+    print("$passphrase\n");
+  }
 }
+
+
+sub raffix() {
+  # Randomly assign an affix (prefix or suffix) to word.
+  my $word = shift;
+  my $character = shift;
+
+  if (rand(2) <= 1) {
+    return $character . $word;
+  } else {
+    return $word . $character;
+  }
+}
+
+
+main();
 
 1;
 # Word list references:
