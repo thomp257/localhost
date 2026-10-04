@@ -15,6 +15,7 @@ function main() {
   ROOTDIR=$PWD
 
   check_code_license $ROOTDIR
+  test_random_words
 
   echo "========================================"
   echo "All tests pass!"
@@ -30,7 +31,8 @@ function check_code_license() {
   echo "Check all code has a license"
   for F in $(find $ROOTDIR -type f \( -iname \*.sh -o \
                                       -iname \*.pl -o \
-                                      -iname \*.lua \));
+                                      -iname \*.lua \) \
+               | grep -v "ludovicchabant/gutentags");
   do
     # NOTE: Format this grep to not grep this line.
     if ! grep -q [C]opyright $F; then
@@ -43,6 +45,14 @@ function check_code_license() {
   else
     echo "Passed"
   fi
+}
+
+
+function test_random_words() {
+  echo "Check random_words.pl"
+  bin/random_words.pl --help > /dev/null
+  bin/random_words.pl -s > /dev/null
+  echo "Passed"
 }
 
 

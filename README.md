@@ -6,15 +6,15 @@ Shell configs and commands
 Dirs
 ----------------------------------------
 - `bin/`
-  Shell commands installed by `install.sh`.
+  - Shell commands installed by `install.sh`.
 - `conf/`
-  Dot files and configs.
+  - Dot files and configs.
 - `docs/`
-  Some docs.
+  - Some docs.
 - `lib/`
-  Code examples and snippets.
+  - Code examples and snippets.
 - `opt/`
-  Misc shell commands.
+  - Misc shell commands.
 
 
 Create a skeleton dir for copying
