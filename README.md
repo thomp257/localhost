@@ -1,6 +1,8 @@
 localhost
 ========================================
-Shell configs and commands
+Shell configs and commands.
+
+THIS IS PROVIDED "AS IS" WITHOUT ANY IMPLIED FITNESS FOR A PARTICULAR PURPOSE.
 
 
 Dirs
