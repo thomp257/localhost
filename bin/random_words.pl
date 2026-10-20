@@ -77,11 +77,11 @@ sub main() {
   # Generate the pass phrases.
   foreach (1 .. $opt_num_phrases) {
     my @phrase = ();
-    # Pick a random word from the list for every count.
+    # Keep track of words picked to avoid duplicates.
     my %picked_words = ();
     foreach (1 .. $opt_word_count) {
-      # Pick a random word. Words can be repeated (yes, yes, that's random,
-      # blah blah) so keep track of words picked and pick a unique one.
+      # Pick a random word. Random picks can repeat words so pick a unique
+      # random word (yes, yes, repeated words ARE random; blah blah blah).
       my $rand_pick = "";
       while (1) {
         $rand_pick = $dictionary[rand(@dictionary)];

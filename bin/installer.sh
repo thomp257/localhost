@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Copy source file into dest location.
-# - Check if src is different than dest and only copy if different.
+# - Check if src and dest are different and copy only if different.
 #
 # Copyright 2025 Robert Thompson <thomp@64bitrot.net>
 # AGPL-3.0-or-later
@@ -23,11 +23,12 @@ function usage() {
 
 
 function checksum() {
-  # Check two files are the same. Ignore if $2 does not exist.
+  # Check two files are the same. Ignore if $2 file does not exist yet.
   local ARG1 CHECK1 CHECK2
   ARG1="${1:?Error: Must pass arg to checksum}"
+  ARG2="${2:?Error: Must pass args to checksum}"
   CHECK1=$(sha256sum "$ARG1" | cut -d\  -f1)
-  CHECK2=$(sha256sum "${2:-}" 2> /dev/null | cut -d\  -f1)
+  CHECK2=$(sha256sum "$ARG2" 2> /dev/null | cut -d\  -f1)
   [[ "$CHECK1" == "$CHECK2" ]]
   return $?
 }

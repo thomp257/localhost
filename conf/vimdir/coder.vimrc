@@ -5,13 +5,11 @@ if filereadable(expand('$HOME/.vimrc'))
   source $HOME/.vimrc
 endif
 
-"
-
 " Load packages.
 packadd gutentags
 packloadall
 
-" Gutentags
+" Gutentags settings.
 " https://github.com/ludovicchabant/vim-gutentags
 " $ ctags -f $ROOTDIR/.git/tags -R $ROOTDIR
 " Turn on logging in active instance:
@@ -23,7 +21,7 @@ set tags+=./.git/tags;,tags;
 " Define and configure a start screen.
 function! StartScreen()
   " Don't run if: we have commandline arguments, we don't have an empty buffer,
-  " if we've not invoked as vim or gvim, or if we start in insert mode.
+  " if we're not invoked as vim or gvim, or if we start in insert mode.
   if argc() ||
        \ line2byte('$') != -1 ||
        \ v:progname !~? '^[-gmnq]\=vim\=x\=\%[\.exe]$' ||

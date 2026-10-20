@@ -89,7 +89,6 @@ foreach my $A (@array[2..5]) {
 # Assign to slice.
 @array[4..6] = (10, 20, 30);
 
-# 
 print("\n");
 foreach my $A (@array[3..$#array]) {
   print("Array mid to end slice: $A\n");

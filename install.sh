@@ -1,11 +1,6 @@
 #!/bin/bash
 #
 # Install scripts into $HOME/bin and dot files into $HOME.
-# Optionally:
-#   - Install commands from opt into $HOME/bin.
-#   - Install Vim IDE configs.
-#   - Install into a different dir than $HOME.
-#     - Create a skeleton directory to tar up and copy.
 #
 # Copyright 2025 Robert Thompson <thomp@64bitrot.net>
 # AGPL-3.0-or-later
