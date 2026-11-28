@@ -58,8 +58,16 @@ shift $((OPTIND - 1))
 SRC=${1:?'Must pass source file'}
 DST=${2:?'Must pass destination file'}
 
+# Sanity check.
 
-# Do checksum and exit.
+# NOTE: Ignore if DST file does not exist yet.
+if [[ ! -r "$SRC" ]]; then
+  echo "Cannot read $SRC" 1>&2
+  exit 1
+fi
+
+
+# Go.
 if $OPT_CHECKSUM; then
   if checksum $SRC $DST; then
     if $OPT_VERBOSE; then
@@ -76,12 +84,11 @@ fi
 
 
 # Do install.
-if [[ ! -r "$SRC" ]]; then
-  echo "Cannot read $SRC" 1>&2
-  exit 1
-fi
-
 if ! checksum "$SRC" "$DST"; then
   echo "Install '$DST'"
+  # Make dst dir.
+  DST_DIR=$(dirname "$DST")
+  mkdir -p "$DST_DIR"
+  # Copy file to dst.
   cp "$SRC" "$DST"
 fi

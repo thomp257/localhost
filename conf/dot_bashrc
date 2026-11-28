@@ -5,6 +5,11 @@ if [[ -e ~/.bashrc.local ]]; then
   source ~/.bashrc.local
 fi
 
+# Add local perl lib.
+export PERL5LIB="$HOME/opt/perl/lib"
+
+
+# Functions.
 function gitfor() {
   # Run git command in each git repo.
   local D

@@ -14,23 +14,21 @@ function usage() {
   echo "  -i         Install Vim IDE code configs."
   echo "  -a         Install all optional (-o and -i)."
   echo "  -k <dir>   Install into this skeleton dir instead of $HOME"
+  echo "  -b         Run just the bootstrap commands."
   echo "  -h         Get help."
 }
 
 
 function main() {
   OPT_INSTALL_OPT=false
+  OPT_JUST_BOOTSTRAP=false
   OPT_INSTALL_VIM_IDE=false
   HOMEDIR="$HOME"
 
   # Process args.
-  while getopts ':oiahk:' OPT;
+  while getopts ':oiak:bh' OPT;
   do
     case "$OPT" in
-      'h')
-        usage
-        exit 0
-        ;;
       'o')
         OPT_INSTALL_OPT=true
         ;;
@@ -43,6 +41,13 @@ function main() {
         ;;
       'k')
         HOMEDIR="$OPTARG"
+        ;;
+      'b')
+        OPT_JUST_BOOTSTRAP=true
+        ;;
+      'h')
+        usage
+        exit 0
         ;;
       ':')
         fail "Option -$OPTARG requires an argument"
@@ -69,10 +74,15 @@ function main() {
     fail "Did not find bin dir $BINDIR. Please create it."
   fi
 
-  # Bootstrap installer.sh.
+  # Bootstrap.
+  # Install installer.sh.
   ./bin/installer.sh $PROJECTROOT/bin/installer.sh $BINDIR/installer.sh
   # Reread $PATH.
   hash -r
+
+  if $OPT_JUST_BOOTSTRAP; then
+    exit 0;
+  fi
 
   # Install scripts from bin/ into $HOMEDIR/bin.
   install_bin $PROJECTROOT/bin/random_words.pl
@@ -87,6 +97,10 @@ function main() {
     DST=$(sed 's#conf/dot_#.#' <<< "$DOTFILE")
     installer.sh "$PROJECTROOT/$DOTFILE" "$HOMEDIR/$DST"
   done
+
+  # Install gitmessage.txt used in .gitconfig.
+  installer.sh "$PROJECTROOT/conf/gitmessage.txt" \
+    "$HOMEDIR/.config/gitmessage.txt"
 
   # Install vim packs used by dot_vimrc.
   # Everything in .vim/pack/*/start/ will be loaded at start-up.

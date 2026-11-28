@@ -1,14 +1,65 @@
 # thomp257 gitconfig.
 
-# Include local file.
-[include]
-path = ~/.gitconfig.local
+# Configure commit email address.
+#   git config --local user.email user@example.net
+# Configure signed commits.
+#   git config --local user.signingkey ~/.ssh/thomp257_gitsign.pub
+#   git config --local commit.gpgsign true
+#   git config --local tag.gpgsign true
+#   git config list
+
+[user]
+  name = Robert
+  # Get user.email from --local repo config; Error when user.email is unset.
+  useconfigonly = true
+  #signingkey = ~/.ssh/thomp257_gitsign.pub
+
+[core]
+  editor = vim
+  # Track filemode permissions.
+  # git update-index --chmod=+x <filename>
+  filemode = true
+
+[init]
+  defaultbranch = master
+
+[gpg]
+  format = ssh
+
+[gpg "ssh"]
+	allowedsignersfile = allowed_signers
+
+[log]
+  showsignature = true
+
+[commit]
+  template = ~/.config/gitmessage.txt
+  # gpgsign = true
+
+[push]
+  default = simple
+
+[pull]
+  rebase = true
+
+[tag]
+  sort = -version:refname
+  # gpgsign = true
 
 [alias]
-# Merge current work into previous commit. And single fixup.
-fixup = !git commit -avm \"fixup! $(git log --format=%s HEAD^..)\" && git rebase --autosquash -i HEAD^^
-sfixup = !git commit -vm \"fixup! $(git log --format=%s HEAD^..)\" && git rebase --autosquash -i HEAD^^
+  # Merge current work into previous commit. And single fixup.
+  fixup = !git commit -avm \"fixup! $(git log --format=%s HEAD^..)\" && git rebase --autosquash -i HEAD^^
+  sfixup = !git commit -vm \"fixup! $(git log --format=%s HEAD^..)\" && git rebase --autosquash -i HEAD^^
+  # Quickly commit current work. And single save.
+  save = !git commit -am \"Save point. Squash me!\"
+  ssave = !git commit -m \"Save point. Squash me!\"
+  # Quickly save docs.
+  savedocs = !git commit -a -m \"Save Docs\" -m \"\" -m \"Update documentation.\"
 
-# Quickly commit current work. And single save.
-save = !git commit -am \"Save point. Squash me!\"
-ssave = !git commit -m \"Save point. Squash me!\"
+# Include my local file last.
+# The last value found for any config setting takes precedence.
+[include]
+  path = ~/.gitconfig.local
+
+# Mark my end-of-file in case something else appends to it.
+### EOF
