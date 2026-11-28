@@ -1,9 +1,7 @@
 " thomp257 vimrc.
 
-" Load local vimrc settings.
-if filereadable(expand('$HOME/.vimrc.local'))
-  source $HOME/.vimrc.local
-endif
+" Use the 'help' command to view Vim documentation:
+"   <Esc>:help nocompatible
 
 set nocompatible
 
@@ -11,7 +9,7 @@ set nocompatible
 set noexrc
 set nomodeline
 
-" Turn off backups.
+" Turn off backups (tilde files).
 set nobackup
 set nowritebackup
 set noswapfile
@@ -25,24 +23,38 @@ set shiftwidth=2
 set softtabstop=2
 
 " Searching
+" Ignore case when searching.
 set ignorecase
+" Highlight search results.
 set hlsearch
 " Add dash (-) to what Vim considers a word.
+" Default is "@,48-57,_,192-255"
+"   @ = isalpha() (a-z A-Z)
+"   ascii 48-57 = 0-9
+"   underscore
+"   ascii 192-255 = letters with accent marks
 set iskeyword+=-
 " Show matching bracket when text indicator is over them.
 set showmatch
-" Do not wrap search from the top when reaching the bottom.
+" Do not wrap around when searching.
 set nowrapscan
 
-" Settings
-syntax on
-set autoindent
+" Scroll offset. Number of context lines around search results.
 set scrolloff=20
+
+" Set a color indicating 80 and 100 columns.
 set colorcolumn=80,100
 
 
+" Syntax highlighting
+" ----------------------------------------
+syntax on
+" Auto indent when adding a newline
+set autoindent
+
 " Highlight trailing whitespace
 " ----------------------------------------
+"""" http://vim.wikia.com/wiki/Highlight_unwanted_spaces
 highlight ExtraWhitespace ctermbg=red guibg=red
 
 " Show trailing whitespace and spaces before a tab.
@@ -71,6 +83,8 @@ noremap Y "+y
 noremap <silent> /<ESC> :nohlsearch<CR>
 noremap <silent> // :nohlsearch<CR>
 
+" Change the pause between key press and timeout.
+set timeout
 " Lower key press timeout. Default 1000.
 set timeoutlen=300
 
@@ -106,3 +120,10 @@ augroup foldtodo
   autocmd!
   autocmd BufNewFile,BufRead todo.md call FoldTodo()
 augroup END
+
+
+" Load local vimrc settings last.
+" ----------------------------------------
+if filereadable(expand('$HOME/.vimrc.local'))
+  source $HOME/.vimrc.local
+endif

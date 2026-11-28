@@ -1,6 +1,6 @@
 " thomp257 Vim coder vimrc.
 
-" Load the main vimrc.
+" Load the main vimrc first.
 if filereadable(expand('$HOME/.vimrc'))
   source $HOME/.vimrc
 endif

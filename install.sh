@@ -103,9 +103,10 @@ function main() {
     "$HOMEDIR/.config/gitmessage.txt"
 
   # Install vim packs used by dot_vimrc.
-  # Everything in .vim/pack/*/start/ will be loaded at start-up.
-  DIR="$HOMEDIR/.vim/pack/tpope/start/surround"
+  # Vim "packadd" searches for .vim/pack/*/opt/<name>.
+  DIR="$HOMEDIR/.vim/pack/tpope/opt/surround"
   if [[ ! -d "$DIR" ]]; then
+    echo "Install vim packs"
     mkdir -p "$DIR"
     cp -a $PROJECTROOT/conf/vimpack/tpope/surround/* "$DIR"
   fi
@@ -118,8 +119,6 @@ function main() {
     # Create a .notags file in $HOME to stop Gutentags from indexing.
     touch $HOMEDIR/.notags
 
-    # Everything in .vim/pack/*/opt/ will not be loaded at start-up.
-    # It must be loaded with `packadd` someplace in vimrc.
     DIR="$HOMEDIR/.vim/pack/ludovicchabant/opt/gutentags"
     if [[ ! -d "$DIR" ]]; then
       mkdir -p "$DIR"
