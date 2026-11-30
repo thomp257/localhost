@@ -6,6 +6,7 @@
 #   git config --local user.signingkey ~/.ssh/thomp257_gitsign.pub
 #   git config --local commit.gpgsign true
 #   git config --local tag.gpgsign true
+#   git config --local tag.forceSignAnnotated true
 #   git config list
 
 [user]
@@ -45,6 +46,7 @@
 [tag]
   sort = -version:refname
   # gpgsign = true
+  # forceSignAnnotated = true
 
 [alias]
   # Merge current work into previous commit. And single fixup.

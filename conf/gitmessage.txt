@@ -1,5 +1,6 @@
 Capitalize subject, <= 50 chars, no full stop
                                    50 chars here ^
+
 -
 - A markdown list of things to commit.
 - Write your commit message in the imperative mood: "Fix bug" and not "Fixed
