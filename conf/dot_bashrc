@@ -10,9 +10,10 @@ case $- in
 esac
 
 # Detect color term.
+color_prompt=false
 case "$TERM" in
   xterm-color|*-256color)
-    color_prompt=yes
+    color_prompt=true
     ;;
 esac
 
@@ -76,10 +77,10 @@ export PATH
 
 ### Aliases and functions
 ### ----------------------------------------
-if [[ "$color_prompt" == yes ]]; then
+if $color_prompt; then
     alias grep='grep --color=auto'
     case "$(uname -s)" in
-        Linux)
+        Linux|MINGW*)
             alias ls='ls -p --color=auto'
             ;;
         Darwin)
@@ -151,16 +152,40 @@ HISTTIMEFORMAT="%F %T    "
 ### PS1 Prompt
 ### ----------------------------------------
 function updatePS1() {
-    # Add git and virtualenv info to PS1.
+    # Always wrap non-printing ANSI codes between \[ and \]. Omitting these
+    # wrappers causes Bash to miscalculate line lengths.
+    # \e[      Begin ANSI escape sequence.
+    # \e[0m    End ANSI escape sequence.
     local RESET='\[\e[0m\]'
 
+    # Styles
+    # 0=normal
     # 1=bold
+    # 4=underline
     local PROMPT="\[\e[1m\] -\$${RESET}"
+
+    # Colors
+    # https://www.shellhacks.com/bash-colors/
+    # <style code>;<color code>m
+    #local RED='\[\e[0;31m\]'    # Red normal.
+    local GREEN='\[\e[0;32m\]'    # Green normal.
+    local BROWN='\[\e[0;33m\]'    # Brown normal.
+    #local PURPLE='\[\e[0;35m\]'    # Purple normal.
+    local CYAN='\[\e[1;36m\]'    # Cyan bold.
+    #local GREY='\[\e[0;37m\]'    # Grey normal.
+
+    # PS1 control characters.
+    # \u    current user
+    # \h    short hostname
+    # \H    hostname
+    # \w    current work dir ($HOME abbreviated to ~)
+    # \W    basenme of current work dir
+    # \$    '#' if UID == 0 else '$'
+    local USERHOME="${GREEN}\u@\h${RESET}"
+    local WORKDIR="${BROWN}\w${RESET}"
 
     # virtualenv
     if [[ -n "${VIRTUAL_ENV}" ]]; then
-        # https://www.shellhacks.com/bash-colors/
-        local CYAN='\[\e[1;36m\]'     # Cyan bold.
         if [[ -n "${VIRTUAL_ENV_PROMPT}" ]]; then
             local VENV_PROMPT="${CYAN}${VIRTUAL_ENV_PROMPT}${RESET}"
         else
@@ -176,9 +201,9 @@ function updatePS1() {
         # appended to the state string when assigned to PS1.
         # The optional third parameter will be used as printf format string to
         # further customize the output of the git-status string.
-        __git_ps1 "[\u@\h ${VENV_PROMPT}"  "\W]\n${PROMPT} "  "(%s) "
+        __git_ps1 "[${USERHOME} ${VENV_PROMPT}"  "${WORKDIR}]\n${PROMPT} "  "(%s) "
     else
-        PS1="[\u@\h ${VENV_PROMPT}\W]\n${PROMPT} "
+        PS1="[${USERHOME} ${VENV_PROMPT}${WORKDIR}\n${PROMPT} "
     fi
 }
 export -f updatePS1
